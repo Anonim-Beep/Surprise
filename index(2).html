@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive image reveal - Click me!">
+    <meta name="theme-color" content="#667eea">
+    <title>🎯 Click Me - Image Reveal</title>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --text-color: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --transition-speed: 0.3s;
+            --animation-duration: 0.5s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .image-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            margin: 0 auto;
+            transition: transform var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+            will-change: transform;
+        }
+
+        .image-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .image-wrapper:active {
+            transform: scale(0.98);
+        }
+
+        .image-wrapper img {
+            max-width: 100%;
+            width: 400px;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px var(--shadow-color);
+            transition: opacity var(--animation-duration) ease-in-out;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        @supports (aspect-ratio: 1) {
+            .image-wrapper img {
+                aspect-ratio: auto;
+            }
+        }
+
+        .caption {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--text-color);
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 600;
+            pointer-events: none;
+            transition: all var(--transition-speed) ease;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .image-wrapper:hover .caption {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.85);
+            transform: translateX(-50%) translateY(-5px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .info-text {
+            color: var(--text-color);
+            margin-top: 30px;
+            font-size: 14px;
+            opacity: 0.9;
+            transition: opacity var(--transition-speed) ease;
+            letter-spacing: 0.3px;
+        }
+
+        .button-reset {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-color);
+            border: 2px solid var(--text-color);
+            padding: 12px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            backdrop-filter: blur(4px);
+        }
+
+        .button-reset:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .button-reset:active {
+            transform: translateY(0);
+        }
+
+        .button-reset:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .image-wrapper.show {
+            animation: fadeIn var(--animation-duration) ease-in-out;
+        }
+
+        /* Loading state */
+        .loading img {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+
+            .image-wrapper img {
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .caption {
+                font-size: 16px;
+                padding: 10px 20px;
+                bottom: 15px;
+            }
+
+            .info-text {
+                font-size: 13px;
+                margin-top: 25px;
+            }
+
+            .button-reset {
+                padding: 10px 24px;
+                font-size: 13px;
+                margin-top: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .image-wrapper img {
+                width: calc(100vw - 40px);
+                border-radius: 12px;
+            }
+
+            .caption {
+                font-size: 14px;
+                padding: 8px 16px;
+                bottom: 10px;
+            }
+
+            .info-text {
+                font-size: 12px;
+                margin-top: 20px;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --shadow-color: rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .image-wrapper {
+                page-break-inside: avoid;
+            }
+
+            .button-reset,
+            .info-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ===== FOTO PERTAMA ===== -->
+        <div class="image-wrapper" id="firstImageWrapper" role="button" tabindex="0" onclick="revealImage()" onkeydown="handleKeyPress(event)">
+            <!-- GANTI SRC DENGAN FOTO ANDA -->
+            <img id="firstImage" src="https://via.placeholder.com/400/667eea/ffffff?text=Foto+Pertama" alt="Click to reveal the surprise image" loading="lazy">
+            <div class="caption" id="firstCaption">click me</div>
+        </div>
+
+        <!-- ===== FOTO KEDUA (Hidden) ===== -->
+        <div class="image-wrapper hidden" id="secondImageWrapper" role="button" tabindex="0" onclick="revealImage()" onkeydown="handleKeyPress(event)">
+            <!-- GANTI SRC DENGAN FOTO ANDA -->
+            <img id="secondImage" src="https://via.placeholder.com/400/764ba2/ffffff?text=Surprise!" alt="The revealed surprise image" loading="lazy">
+            <div class="caption" id="secondCaption">Surprise! 😸</div>
+        </div>
+
+        <p class="info-text" id="infoText">Click on the image to reveal the surprise!</p>
+        <button class="button-reset" id="resetBtn" onclick="resetImage()" aria-label="Reset to first image">Reset</button>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            isRevealed: false,
+            isAnimating: false
+        };
+
+        // DOM elements
+        const elements = {
+            firstWrapper: document.getElementById('firstImageWrapper'),
+            secondWrapper: document.getElementById('secondImageWrapper'),
+            firstImage: document.getElementById('firstImage'),
+            secondImage: document.getElementById('secondImage'),
+            infoText: document.getElementById('infoText'),
+            resetBtn: document.getElementById('resetBtn'),
+            firstCaption: document.getElementById('firstCaption'),
+            secondCaption: document.getElementById('secondCaption')
+        };
+
+        /**
+         * Toggle between first and second image
+         */
+        function revealImage() {
+            if (state.isAnimating) return;
+
+            state.isAnimating = true;
+
+            if (!state.isRevealed) {
+                showSecondImage();
+            } else {
+                showFirstImage();
+            }
+
+            // Reset animation state after animation completes
+            setTimeout(() => {
+                state.isAnimating = false;
+            }, 500);
+        }
+
+        /**
+         * Show the second image
+         */
+        function showSecondImage() {
+            elements.firstWrapper.classList.add('hidden');
+            elements.secondWrapper.classList.remove('hidden');
+            elements.secondWrapper.classList.add('show');
+            elements.infoText.textContent = 'Click again to go back!';
+            elements.resetBtn.textContent = 'Reset';
+            state.isRevealed = true;
+
+            // Add focus to second image for accessibility
+            elements.secondWrapper.focus();
+        }
+
+        /**
+         * Show the first image
+         */
+        function showFirstImage() {
+            elements.secondWrapper.classList.add('hidden');
+            elements.firstWrapper.classList.remove('hidden');
+            elements.firstWrapper.classList.add('show');
+            elements.infoText.textContent = 'Click on the image to reveal the surprise!';
+            state.isRevealed = false;
+
+            // Add focus to first image for accessibility
+            elements.firstWrapper.focus();
+        }
+
+        /**
+         * Reset to first image
+         */
+        function resetImage() {
+            if (state.isRevealed) {
+                revealImage();
+            }
+        }
+
+        /**
+         * Handle keyboard navigation (Enter and Space)
+         */
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                revealImage();
+            }
+        }
+
+        /**
+         * Handle image loading errors
+         */
+        function handleImageError(img) {
+            console.warn('Failed to load image:', img.src);
+            img.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="400"%3E%3Crect fill="%23f0f0f0" width="400" height="400"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" font-family="sans-serif" font-size="24" fill="%23999"%3EImage failed to load%3C/text%3E%3C/svg%3E';
+        }
+
+        // Add error handlers to images
+        elements.firstImage.onerror = function() { handleImageError(this); };
+        elements.secondImage.onerror = function() { handleImageError(this); };
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (state.isRevealed) {
+                    resetImage();
+                }
+            }
+        });
+
+        // Announce initial state for screen readers
+        console.log('Image Reveal Widget initialized. Click the image to reveal!');
+    </script>
+</body>
+</html>
